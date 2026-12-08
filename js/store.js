@@ -236,7 +236,8 @@ async function submitOrder() {
 Object.assign(window, { toggleCart, addToCart, removeFromCart, updateCart, updatePaymentMethod, submitOrder });
 
 document.getElementById("durasi").addEventListener("input", () => { updateCart(); updatePaymentMethod(); });
-document.getElementById("footer-year").innerText = new Date().getFullYear();
+const footerYearElement = document.getElementById("footer-year");
+if (footerYearElement) footerYearElement.textContent = new Date().getFullYear();
 const pickupDate = document.getElementById("tgl-ambil");
 const localToday = new Date();
 pickupDate.min = `${localToday.getFullYear()}-${String(localToday.getMonth()+1).padStart(2,"0")}-${String(localToday.getDate()).padStart(2,"0")}`;
