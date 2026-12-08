@@ -32,16 +32,61 @@ async function initialize() {
   });
 }
 
+let profileCheckInFlight = null;
+let profileCheckUserId = null;
+
+function denyAdminAccess(message) {
+  const messageEl = $("access-denied-message");
+  if (messageEl) messageEl.textContent = message;
+  console.error("Svastha admin access check:", message);
+  showOnly("access-denied");
+}
+
 async function onSignedIn(user) {
-  const { data:profile, error } = await db.from("profiles").select("id,full_name,email,role").eq("id",user.id).maybeSingle();
-  if (error || !profile || !["admin","super_admin"].includes(profile.role)) { showOnly("access-denied"); return; }
-  currentProfile=profile;
-  $("admin-name").textContent=profile.full_name || user.email;
-  $("admin-email").textContent=user.email || profile.email || "";
-  $("admin-avatar").textContent=(profile.full_name || user.email || "A").trim().charAt(0).toUpperCase();
-  showOnly("admin-view");
-  await loadDashboard();
-  await loadSettings();
+  // Prevent duplicate profile reads when initialize() and INITIAL_SESSION fire together.
+  if (profileCheckInFlight && profileCheckUserId === user.id) return profileCheckInFlight;
+  profileCheckUserId = user.id;
+  profileCheckInFlight = (async () => {
+    let result;
+    try {
+      result = await db.from("profiles")
+        .select("id,full_name,email,role")
+        .eq("id", user.id)
+        .maybeSingle();
+    } catch (cause) {
+      denyAdminAccess(`Akun ${user.email || "ini"} berhasil login, tetapi pemeriksaan profil gagal: ${cause?.message || cause}.`);
+      return;
+    }
+
+    const { data: profile, error } = result || {};
+    if (error) {
+      denyAdminAccess(`Akun berhasil login, tetapi Supabase gagal membaca public.profiles. Detail: ${error.message}. Periksa izin SELECT dan kebijakan RLS untuk profil milik sendiri.`);
+      return;
+    }
+    if (!profile) {
+      denyAdminAccess(`Akun ${user.email || "ini"} berhasil login, tetapi baris public.profiles dengan id pengguna ini tidak ditemukan. Pastikan profiles.id sama persis dengan auth.users.id. ID login: ${user.id}.`);
+      return;
+    }
+    if (!["admin", "super_admin"].includes(profile.role)) {
+      denyAdminAccess(`Profil ditemukan untuk ${user.email || profile.email || "akun ini"}, tetapi role saat ini adalah "${profile.role}". Role yang diterima: admin atau super_admin. Muat ulang halaman setelah memperbaiki role.`);
+      return;
+    }
+
+    currentProfile = profile;
+    $("admin-name").textContent = profile.full_name || user.email;
+    $("admin-email").textContent = user.email || profile.email || "";
+    $("admin-avatar").textContent = (profile.full_name || user.email || "A").trim().charAt(0).toUpperCase();
+    showOnly("admin-view");
+    await loadDashboard();
+    await loadSettings();
+  })();
+
+  try {
+    await profileCheckInFlight;
+  } finally {
+    profileCheckInFlight = null;
+    profileCheckUserId = null;
+  }
 }
 
 async function signOut() { await db.auth.signOut(); }
