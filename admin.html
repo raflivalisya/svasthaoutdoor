@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Svastha Outdoor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="/css/admin.css" rel="stylesheet">
+</head>
+<body>
+  <main id="login-view" class="auth-shell">
+    <form id="login-form" class="auth-card">
+      <a href="/" class="brand">SVASTHA<span>OUTDOOR</span></a>
+      <p class="eyebrow">ADMINISTRATION</p><h1>Masuk ke Admin</h1>
+      <p class="muted">Kelola katalog, penyewaan, dan pembayaran Svastha Outdoor.</p>
+      <label>Email admin<input id="login-email" type="email" autocomplete="username" required placeholder="admin@email.com"></label>
+      <label>Password<input id="login-password" type="password" autocomplete="current-password" required placeholder="Password"></label>
+      <button class="primary-btn" type="submit">Masuk <i class="fa-solid fa-arrow-right"></i></button>
+      <p id="login-error" class="form-error" role="alert"></p>
+      <a class="back-link" href="/">← Kembali ke website</a>
+    </form>
+  </main>
+
+  <main id="access-denied" class="auth-shell hidden">
+    <section class="auth-card"><div class="denied-icon"><i class="fa-solid fa-shield-halved"></i></div><h1>Akses belum diberikan</h1>
+      <p class="muted">Akun berhasil masuk, tetapi belum memiliki peran admin Svastha Outdoor. Minta pemilik sistem menambahkan akun ini ke tabel profiles.</p>
+      <button id="denied-signout" class="primary-btn">Keluar</button><a class="back-link" href="/">Kembali ke website</a>
+    </section>
+  </main>
+
+  <div id="admin-view" class="admin-layout hidden">
+    <aside class="sidebar">
+      <a href="/" class="brand">SVASTHA<span>OUTDOOR</span></a>
+      <p class="sidebar-caption">WORKSPACE</p>
+      <nav id="admin-nav">
+        <button data-page="dashboard" class="nav-item active"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+        <button data-page="orders" class="nav-item"><i class="fa-solid fa-receipt"></i> Pesanan <span id="pending-badge" class="nav-badge">0</span></button>
+        <button data-page="products" class="nav-item"><i class="fa-solid fa-campground"></i> Produk</button>
+        <button data-page="admins" class="nav-item"><i class="fa-solid fa-users-gear"></i> Admin</button>
+        <button data-page="settings" class="nav-item"><i class="fa-solid fa-gear"></i> Pengaturan</button>
+      </nav>
+      <div class="sidebar-bottom"><a href="/" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Lihat website</a>
+        <button id="signout-btn"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button></div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar"><div><p class="eyebrow">SVASTHA OUTDOOR / ADMIN</p><h1 id="page-title">Dashboard</h1></div>
+        <div class="admin-identity"><span class="avatar" id="admin-avatar">A</span><span><strong id="admin-name">Admin</strong><small id="admin-email"></small></span></div>
+      </header>
+
+      <section id="page-dashboard" class="page-panel">
+        <div class="welcome-row"><div><h2>Ringkasan operasional</h2><p class="muted">Pantau pesanan dan aktivitas penyewaan terbaru.</p></div><button class="light-btn" id="refresh-dashboard"><i class="fa-solid fa-rotate"></i> Perbarui</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon green"><i class="fa-solid fa-wallet"></i></span><p>Pendapatan terverifikasi</p><strong id="stat-revenue">Rp 0</strong><small>Pembayaran berstatus lunas</small></article>
+          <article class="stat-card"><span class="stat-icon orange"><i class="fa-solid fa-receipt"></i></span><p>Total pesanan</p><strong id="stat-orders">0</strong><small>Seluruh pesanan masuk</small></article>
+          <article class="stat-card"><span class="stat-icon blue"><i class="fa-solid fa-clock"></i></span><p>Perlu ditinjau</p><strong id="stat-pending">0</strong><small>Menunggu proses admin</small></article>
+          <article class="stat-card"><span class="stat-icon purple"><i class="fa-solid fa-box"></i></span><p>Produk aktif</p><strong id="stat-products">0</strong><small>Terdaftar di katalog</small></article>
+        </div>
+        <section class="content-card"><div class="section-heading"><div><h2>Pesanan terbaru</h2><p class="muted">Transaksi yang terakhir dibuat pelanggan.</p></div><button class="text-btn" data-goto="orders">Lihat semua <i class="fa-solid fa-arrow-right"></i></button></div><div id="recent-orders" class="table-wrap"></div></section>
+      </section>
+
+      <section id="page-products" class="page-panel hidden">
+        <div class="section-toolbar"><div><h2>Manajemen produk</h2><p class="muted">Produk di sini langsung tampil pada katalog website.</p></div><button id="add-product-btn" class="primary-btn"><i class="fa-solid fa-plus"></i> Tambah produk</button></div>
+        <section class="content-card"><div id="products-table" class="table-wrap"></div></section>
+      </section>
+
+      <section id="page-orders" class="page-panel hidden">
+        <div class="section-toolbar"><div><h2>Manajemen pesanan</h2><p class="muted">Verifikasi bukti QRIS dan perbarui status penyewaan.</p></div><button id="refresh-orders" class="light-btn"><i class="fa-solid fa-rotate"></i> Perbarui</button></div>
+        <div class="filter-row"><input id="order-search" type="search" placeholder="Cari kode, nama, atau nomor pelanggan..."><select id="order-filter"><option value="all">Semua status</option><option value="pending">Menunggu diproses</option><option value="confirmed">Dikonfirmasi</option><option value="ready_for_pickup">Siap diambil</option><option value="ongoing">Sedang disewa</option><option value="returned">Dikembalikan</option><option value="cancelled">Dibatalkan</option></select></div>
+        <section class="content-card"><div id="orders-table" class="table-wrap"></div></section>
+      </section>
+
+      <section id="page-admins" class="page-panel hidden">
+        <div class="section-toolbar"><div><h2>Manajemen admin</h2><p class="muted">Undang anggota tim melalui email. Undangan memakai Supabase Auth.</p></div><button id="invite-admin-btn" class="primary-btn"><i class="fa-solid fa-user-plus"></i> Undang admin</button></div>
+        <section class="content-card"><div id="admins-table" class="table-wrap"></div></section>
+        <p class="notice">Catatan: pengguna yang diundang harus menyelesaikan proses aktivasi akun melalui email sebelum dapat masuk.</p>
+      </section>
+
+      <section id="page-settings" class="page-panel hidden">
+        <div class="section-toolbar"><div><h2>Pengaturan toko</h2><p class="muted">Atur QRIS statis dan kebijakan pembayaran pelanggan.</p></div></div>
+        <section class="content-card settings-card">
+          <form id="settings-form" class="settings-form">
+            <div class="form-section-title"><span class="stat-icon green"><i class="fa-solid fa-qrcode"></i></span><div><h3>QRIS statis</h3><p class="muted">Gambar ini ditampilkan pada halaman checkout.</p></div></div>
+            <div class="qris-preview-wrap"><img id="settings-qris-preview" class="qris-preview hidden" alt="QRIS saat ini"><p id="settings-qris-empty" class="muted">Belum ada gambar QRIS yang diunggah.</p></div>
+            <label>Unggah gambar QRIS<input id="settings-qris-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <label>Instruksi pembayaran<textarea id="settings-qris-instructions" rows="3" placeholder="Contoh: Transfer DP minimal sesuai ketentuan...">DP minimal 50% dari total sewa.</textarea></label>
+            <label>Persentase DP QRIS (%)<input id="settings-qris-percent" type="number" min="1" max="100" value="50" required></label>
+            <button class="primary-btn" type="submit"><i class="fa-solid fa-floppy-disk"></i> Simpan pengaturan</button><p id="settings-message" class="muted"></p>
+          </form>
+        </section>
+      </section>
+    </section>
+  </div>
+
+  <dialog id="product-dialog" class="modal"><form id="product-form" method="dialog" class="modal-card">
+    <div class="modal-header"><div><p class="eyebrow">KATALOG</p><h2 id="product-dialog-title">Tambah produk</h2></div><button type="button" class="icon-btn" data-close="product-dialog">×</button></div>
+    <input id="product-id" type="hidden">
+    <div class="form-grid"><label>Nama produk<input id="product-name" required maxlength="100"></label><label>Kategori<input id="product-category" maxlength="60" placeholder="Contoh: Tenda"></label>
+      <label>Harga sewa per hari (Rp)<input id="product-price" type="number" min="0" step="500" required></label><label>Stok total<input id="product-stock" type="number" min="0" placeholder="Kosong = belum ditetapkan"></label>
+      <label class="full-width">Deskripsi<textarea id="product-description" rows="2"></textarea></label><label class="full-width">URL gambar (atau unggah file)<input id="product-image-url" type="url" placeholder="https://..."></label>
+      <label class="full-width">Unggah gambar<input id="product-image-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <label class="checkbox-label"><input id="product-has-size" type="checkbox"> Produk memiliki pilihan ukuran</label><label id="sizes-field" class="hidden">Daftar ukuran, pisahkan koma<input id="product-sizes" placeholder="37, 38, 39, 40"></label>
+      <label class="checkbox-label"><input id="product-active" type="checkbox" checked> Tampilkan di katalog</label>
+    </div>
+    <p id="product-form-error" class="form-error"></p><div class="modal-actions"><button type="button" class="light-btn" data-close="product-dialog">Batal</button><button type="submit" class="primary-btn">Simpan produk</button></div>
+  </form></dialog>
+
+  <dialog id="order-dialog" class="modal"><form id="order-form" method="dialog" class="modal-card">
+    <div class="modal-header"><div><p class="eyebrow">DETAIL SEWA</p><h2 id="order-dialog-title">Detail pesanan</h2></div><button type="button" class="icon-btn" data-close="order-dialog">×</button></div>
+    <div id="order-detail-content"></div>
+    <div class="form-grid"><label>Status pesanan<select id="order-status"><option value="pending">Menunggu diproses</option><option value="confirmed">Dikonfirmasi</option><option value="ready_for_pickup">Siap diambil</option><option value="ongoing">Sedang disewa</option><option value="returned">Dikembalikan</option><option value="cancelled">Dibatalkan</option></select></label>
+      <label>Status pembayaran<select id="order-payment-status"><option value="waiting_proof">Menunggu bukti</option><option value="pending_verification">Menunggu verifikasi</option><option value="partially_paid">DP / pembayaran sebagian terverifikasi</option><option value="paid">Lunas</option><option value="rejected">Bukti ditolak</option><option value="pay_on_pickup">Bayar saat pengambilan</option></select></label>
+      <label>Jumlah yang sudah diterima (Rp)<input id="order-amount-paid" type="number" min="0" step="1" required></label></div>
+    <p id="order-form-error" class="form-error"></p><div class="modal-actions"><button type="button" class="light-btn" data-close="order-dialog">Tutup</button><button type="submit" class="primary-btn">Simpan perubahan</button></div>
+  </form></dialog>
+
+  <dialog id="invite-dialog" class="modal"><form id="invite-form" method="dialog" class="modal-card"><div class="modal-header"><div><p class="eyebrow">AKSES TIM</p><h2>Undang admin baru</h2></div><button type="button" class="icon-btn" data-close="invite-dialog">×</button></div>
+    <label>Nama lengkap<input id="invite-name" required></label><label>Email<input id="invite-email" type="email" required></label><p id="invite-error" class="form-error"></p><div class="modal-actions"><button type="button" class="light-btn" data-close="invite-dialog">Batal</button><button type="submit" class="primary-btn">Kirim undangan</button></div></form></dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/config.js"></script><script src="/api/config"></script><script src="/js/admin.js"></script>
+</body></html>

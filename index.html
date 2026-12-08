@@ -35,7 +35,7 @@
             <p class="text-gray-500 text-lg mb-8 leading-relaxed">Peralatan gunung lengkap, bersih, dan terpercaya. Ambil langsung di Kemiling atau Natar.</p>
             <div class="flex justify-center gap-3">
                 <a href="#katalog" class="bg-green-700 text-white px-8 py-4 rounded-2xl font-bold hover:bg-green-800 transition shadow-lg shadow-green-100">Lihat Katalog</a>
-                <a href="https://wa.me/6285835484908" target="_blank" class="bg-gray-100 text-gray-700 px-8 py-4 rounded-2xl font-bold hover:bg-gray-200 transition">Chat Admin</a>
+                <a id="chat-admin-link" href="https://wa.me/6285835484908" target="_blank" class="bg-gray-100 text-gray-700 px-8 py-4 rounded-2xl font-bold hover:bg-gray-200 transition">Chat Admin</a>
             </div>
         </div>
     </section>
@@ -73,7 +73,8 @@
                 </h3>
                 
                 <div class="space-y-3">
-                    <input type="text" id="nama" placeholder="Nama Lengkap sesuai KTP" class="w-full p-3.5 border border-gray-200 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-green-500 bg-white">
+                    <input type="text" id="nama" placeholder="Nama Lengkap sesuai KTP" autocomplete="name" required class="w-full p-3.5 border border-gray-200 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-green-500 bg-white">
+                    <input type="tel" id="telepon" placeholder="Nomor WhatsApp aktif" autocomplete="tel" required class="w-full p-3.5 border border-gray-200 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-green-500 bg-white">
                     
                     <select id="lokasi" class="w-full p-3.5 border border-gray-200 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-green-500 bg-white text-gray-500 font-semibold">
                         <option value="">Pilih Tempat Pengambilan</option>
@@ -105,19 +106,29 @@
 
             <div class="bg-blue-50 p-5 rounded-3xl border border-blue-100 space-y-3">
                 <div class="flex items-center gap-2 text-blue-700">
-                    <i class="fa-solid fa-shield-check"></i>
-                    <h4 class="text-xs font-bold uppercase tracking-wider">Garansi Booking</h4>
+                    <i class="fa-solid fa-wallet"></i>
+                    <h4 class="text-xs font-bold uppercase tracking-wider">Metode Pembayaran</h4>
                 </div>
-                <p class="text-[11px] text-blue-600 leading-relaxed">
-                    Wajib membayar <strong>DP minimal 50%</strong> untuk mengamankan stok alat pada tanggal yang dipilih.
-                </p>
-                <div class="bg-white/80 p-3 rounded-2xl border border-blue-200 flex justify-between items-center">
-                    <div>
-                        <p class="text-[9px] text-blue-400 font-bold uppercase">SeaBank Indonesia</p>
-                        <p class="text-sm font-bold text-blue-900 tracking-wider">901692635388</p>
+                <label class="flex items-start gap-3 bg-white p-3 rounded-2xl border border-blue-100 cursor-pointer">
+                    <input type="radio" name="payment-method" value="qris" checked class="mt-1 accent-green-700" onchange="updatePaymentMethod()">
+                    <span><strong class="block text-sm text-gray-800">QRIS</strong><small class="text-xs text-gray-500">Bayar DP melalui QRIS statis dan unggah bukti pembayaran.</small></span>
+                </label>
+                <label class="flex items-start gap-3 bg-white p-3 rounded-2xl border border-blue-100 cursor-pointer">
+                    <input type="radio" name="payment-method" value="cash" class="mt-1 accent-green-700" onchange="updatePaymentMethod()">
+                    <span><strong class="block text-sm text-gray-800">Cash / Tunai</strong><small class="text-xs text-gray-500">Pembayaran tunai saat pengambilan alat.</small></span>
+                </label>
+                <div id="qris-payment-panel" class="bg-white p-4 rounded-2xl border border-blue-100 space-y-3">
+                    <div class="text-center">
+                        <p class="text-xs font-bold text-gray-700">QRIS SVASTHA OUTDOOR</p>
+                        <img id="qris-image" alt="QRIS Svastha Outdoor" class="hidden mx-auto mt-3 max-h-52 max-w-full object-contain rounded-xl">
+                        <p id="qris-placeholder" class="text-xs text-gray-500 mt-3">QRIS belum dipasang. Admin perlu mengunggah gambar QRIS melalui halaman pengaturan admin.</p>
                     </div>
-                    <button class="text-blue-600 text-xs font-bold px-3 py-1 bg-blue-50 rounded-lg hover:bg-blue-100 transition">Copy</button>
+                    <p id="qris-instructions" class="text-xs text-gray-500 text-center">DP minimal 50% dari total sewa. Unggah bukti pembayaran setelah transfer.</p>
+                    <label class="block text-xs font-bold text-gray-700">Bukti pembayaran (JPG, PNG, WEBP atau PDF, maks. 5 MB)
+                        <input type="file" id="payment-proof" accept="image/jpeg,image/png,image/webp,application/pdf" class="block w-full mt-2 text-xs text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-green-50 file:text-green-700 file:font-bold">
+                    </label>
                 </div>
+                <p id="cash-payment-note" class="hidden bg-white p-3 rounded-xl text-xs text-gray-600">Pembayaran dilakukan secara tunai saat pengambilan. Pesanan akan menunggu konfirmasi admin.</p>
             </div>
         </div>
 
@@ -126,175 +137,22 @@
                 <span class="text-gray-400 text-sm">Total Estimasi</span>
                 <span id="cart-total" class="font-extrabold text-3xl text-green-700 leading-none text-right">Rp 0</span>
             </div>
-            <button onclick="sendWhatsApp()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-3 transition-all shadow-xl shadow-green-100">
-                <i class="fa-brands fa-whatsapp text-xl"></i> Kirim Pesanan ke WhatsApp
+            <button id="checkout-button" onclick="submitOrder()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-3 transition-all shadow-xl shadow-green-100">
+                <i class="fa-solid fa-lock text-xl"></i> Buat Pesanan
             </button>
+            <p class="text-[10px] text-center text-gray-400">Pesanan akan tersimpan dan dapat dipantau oleh admin Svastha Outdoor.</p>
         </div>
     </div>
 
     <div id="overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/50 z-[55] hidden backdrop-blur-sm transition-all"></div>
 
-    <script>
-        // DATA KATALOG
-        const products = [
-            { id: 1, name: "Paket Tektok", price: 50000, img: "img/pakettektok.jpeg", desc: "Sepatu + Hydropack + Headlamp + Tracking Pole", hasSize: true },
-            { id: 2, name: "Sepatu Rubtrack", price: 30000, img: "img/sepatuu.jpg", desc: "Anti slip & kuat", hasSize: true },
-            { id: 3, name: "Consina Venial 30L", price: 50000, img: "img/Daypackconsina.jpg", desc: "Carrier 30L", hasSize: false },
-            { id: 4, name: "Hydropack Boogaaboo", price: 15000, img: "img/hydropackk.jpg", desc: "Tas air minum mendaki", hasSize: false },
-            { id: 5, name: "Tracking Pole", price: 10000, img: "img/trackingpole.jpg", desc: "Alumunium alloy", hasSize: false },
-            { id: 6, name: "Nesting + Kompor", price: 25000, img: "https://cf.shopee.co.id/file/494b59fc1df755904160ecd0abe1754b", desc: "Set masak outdoor", hasSize: false },
-            { id: 7, name: "Jaket Gunung", price: 30000, img: "https://images.tokopedia.net/img/cache/500-square/aphluv/1997/1/1/5f5836bc25b44f6a9d19688b2151a23f~.jpeg", desc: "Windproof & waterproof", hasSize: false },
-            { id: 8, name: "Headlamp LED", price: 5000, img: "img/headlamp.jpg", desc: "Senter kepala sangat terang", hasSize: false },
-            { id: 9, name: "Burung Murai", price: 5000, img: "img/headlamp.jpg", desc: "Senter kepala sangat terang", hasSize: false }
-        ];
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/js/config.js"></script><script src="/api/config"></script>
+    <script src="/js/store.js"></script>
 
-        let cart = [];
-
-        // RENDER KATALOG KE HALAMAN
-        function renderProducts() {
-            const grid = document.getElementById('product-grid');
-            grid.innerHTML = products.map(p => `
-                <div class="bg-white p-3 rounded-3xl border border-gray-100 shadow-sm flex flex-col product-card transition-all duration-300">
-                    <div class="relative overflow-hidden rounded-2xl h-44 mb-4">
-                        <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-700">
-                        <span class="absolute top-3 right-3 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-bold shadow-sm">Ready</span>
-                    </div>
-                    <h3 class="font-bold text-gray-800 text-sm mb-1 px-1">${p.name}</h3>
-                    <p class="text-[11px] text-gray-400 mb-4 px-1 leading-relaxed">${p.desc}</p>
-                    
-                    ${p.hasSize ? `
-                    <select id="size-${p.id}" class="mb-4 w-full p-2.5 text-xs border border-gray-100 rounded-xl bg-gray-50 outline-none focus:ring-1 focus:ring-green-500 cursor-pointer">
-                        <option value="">Pilih Ukuran</option>
-                        ${[37,38,39,40,41,42,43].map(s => `<option value="${s}">Size ${s}</option>`).join('')}
-                    </select>
-                    ` : '<div class="mb-4 h-[38px]"></div>'}
-
-                    <div class="mt-auto flex items-center justify-between p-1">
-                        <div>
-                            <span class="text-[9px] text-gray-400 block font-bold uppercase tracking-tighter">Harga /Hari</span>
-                            <span class="font-extrabold text-green-700 text-base italic">Rp ${p.price.toLocaleString()}</span>
-                        </div>
-                        <button onclick="addToCart(${p.id})" class="bg-green-700 text-white w-10 h-10 rounded-2xl hover:bg-orange-500 transition-all shadow-lg shadow-green-100 active:scale-90">
-                            <i class="fa-solid fa-plus text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function toggleCart() {
-            const drawer = document.getElementById('cart-drawer');
-            const overlay = document.getElementById('overlay');
-            drawer.classList.toggle('translate-x-full');
-            overlay.classList.toggle('hidden');
-        }
-
-        function addToCart(id) {
-            const product = products.find(p => p.id === id);
-            let size = "";
-            if (product.hasSize) {
-                size = document.getElementById(`size-${id}`).value;
-                if (!size) return alert("Silakan pilih ukuran sepatu terlebih dahulu!");
-            }
-            cart.push({ ...product, selectedSize: size });
-            updateCart();
-            // Efek feedback
-            const btn = event.currentTarget;
-            btn.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
-            btn.classList.replace('bg-green-700', 'bg-orange-500');
-            setTimeout(() => {
-                btn.innerHTML = '<i class="fa-solid fa-plus text-xs"></i>';
-                btn.classList.replace('bg-orange-500', 'bg-green-700');
-            }, 1000);
-        }
-
-        function removeFromCart(index) {
-            cart.splice(index, 1);
-            updateCart();
-        }
-
-        function updateCart() {
-            document.getElementById('cart-count').innerText = cart.length;
-            const container = document.getElementById('cart-items');
-            const durasi = parseInt(document.getElementById('durasi').value) || 1;
-            
-            if (cart.length === 0) {
-                container.innerHTML = `<p class="text-center text-gray-400 text-sm py-10">Keranjang masih kosong...</p>`;
-                document.getElementById('cart-total').innerText = "Rp 0";
-                return;
-            }
-
-            let totalHarian = cart.reduce((sum, item) => sum + item.price, 0);
-            let totalAkhir = totalHarian * durasi;
-
-            container.innerHTML = cart.map((item, index) => `
-                <div class="flex items-center gap-4 bg-gray-50 p-4 rounded-3xl border border-gray-100 transition-all hover:bg-white hover:shadow-sm">
-                    <img src="${item.img}" class="w-14 h-14 object-cover rounded-2xl shadow-sm border border-white">
-                    <div class="flex-1">
-                        <h4 class="font-bold text-sm text-gray-800">${item.name}</h4>
-                        <p class="text-[10px] text-gray-400 font-bold uppercase">${item.selectedSize ? 'Ukuran: ' + item.selectedSize : 'Outdoor Gear'}</p>
-                        <p class="text-xs font-extrabold text-green-700">Rp ${item.price.toLocaleString()}</p>
-                    </div>
-                    <button onclick="removeFromCart(${index})" class="text-gray-300 hover:text-red-500 p-2 transition">
-                        <i class="fa-solid fa-trash-can text-sm"></i>
-                    </button>
-                </div>
-            `).join('');
-
-            document.getElementById('cart-total').innerText = `Rp ${totalAkhir.toLocaleString()}`;
-        }
-
-        function sendWhatsApp() {
-            const nama = document.getElementById('nama').value;
-            const lokasi = document.getElementById('lokasi').value;
-            const tgl = document.getElementById('tgl-ambil').value;
-            const jam = document.getElementById('jam-ambil').value;
-            const durasi = document.getElementById('durasi').value;
-            const alamat = document.getElementById('alamat').value;
-            const sosmed = document.getElementById('sosmed').value;
-            const totalStr = document.getElementById('cart-total').innerText;
-            
-            // Hitung DP 50%
-            const totalAngka = cart.reduce((sum, item) => sum + item.price, 0) * (parseInt(durasi) || 1);
-            const dp = totalAngka * 0.5;
-
-            if (!nama || !lokasi || !tgl || !jam || !durasi || !alamat || !sosmed || cart.length === 0) {
-                return alert("Mohon lengkapi formulir penyewa dan pilih minimal 1 alat.");
-            }
-
-            const noWA = "6285835484908"; 
-            let list = cart.map(i => `- ${i.name} ${i.selectedSize ? '(Size ' + i.selectedSize + ')' : ''}`).join('%0A');
-
-            const text = `*FORM SEWA SVASTHA OUTDOOR*%0A` +
-                         `------------------------------------%0A%0A` +
-                         `*Data Penyewa:*%0A` +
-                         `👤 Nama: ${nama}%0A` +
-                         `📍 Ambil di: ${lokasi}%0A` +
-                         `📅 Tanggal: ${tgl}%0A` +
-                         `⏰ Jam: ${jam}%0A` +
-                         `⏳ Durasi: ${durasi} Hari%0A` +
-                         `🏠 Alamat: ${alamat}%0A` +
-                         `📱 Sosmed: ${sosmed}%0A%0A` +
-                         `*Daftar Alat:*%0A${list}%0A%0A` +
-                         `*TOTAL:* *${totalStr}*%0A` +
-                         `*DP BOOKING (50%):* *Rp ${dp.toLocaleString()}*%0A%0A` +
-                         `------------------------------------%0A` +
-                         `*Info Pembayaran DP:*%0A` +
-                         `🏦 Bank: SEABANK%0A` +
-                         `🔢 No. Rek: 901692635388%0A` +
-                         `------------------------------------%0A` +
-                         `_Mohon kirimkan bukti transfer setelah pesan ini agar alat segera dibooking._`;
-
-            window.open(`https://wa.me/${noWA}?text=${text}`, '_blank');
-        }
-
-        // Jalankan render awal
-        renderProducts();
-        
-        // Atur tanggal minimal adalah hari ini
-        const tglInput = document.getElementById('tgl-ambil');
-        const today = new Date().toISOString().split('T')[0];
-        tglInput.setAttribute('min', today);
-    </script>
+    <footer class="border-t border-gray-100 bg-white py-6 text-center text-xs text-gray-400">
+        <p>© <span id="footer-year"></span> Svastha Outdoor · Lampung</p>
+        <a href="/admin" class="mt-2 inline-block hover:text-green-700">Admin</a>
+    </footer>
 </body>
 </html>
