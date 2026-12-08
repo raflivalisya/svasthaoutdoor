@@ -170,7 +170,64 @@ async function openOrder(id) {
   $("order-payment-status").value=order.payment_status;
   $("order-amount-paid").value=Number(order.amount_paid||0);
   $("order-form-error").textContent="";
+  // Permanent deletion is restricted to the owner (super_admin).
+  $("delete-order-btn").classList.toggle("hidden", currentProfile?.role !== "super_admin");
   $("order-dialog").showModal();
+}
+
+function requestDeleteSelectedOrder() {
+  const order=ordersCache.find(item=>item.id===selectedOrderId);
+  if(!order) { toast("Pesanan tidak ditemukan. Muat ulang daftar pesanan."); return; }
+  if(currentProfile?.role !== "super_admin") { toast("Hanya Super Admin yang dapat menghapus pesanan."); return; }
+  $("delete-order-code-label").textContent=order.order_code;
+  $("delete-order-code-input").value="";
+  $("delete-order-error").textContent="";
+  $("confirm-delete-order-btn").disabled=true;
+  $("delete-order-dialog").showModal();
+  $("delete-order-code-input").focus();
+}
+
+async function deleteSelectedOrder(event) {
+  event?.preventDefault();
+  const order=ordersCache.find(item=>item.id===selectedOrderId);
+  if(!order) { $("delete-order-error").textContent="Pesanan tidak ditemukan. Muat ulang daftar pesanan."; return; }
+  if(currentProfile?.role !== "super_admin") { $("delete-order-error").textContent="Akses ditolak. Hanya Super Admin yang dapat menghapus pesanan."; return; }
+  if($("delete-order-code-input").value.trim() !== order.order_code) {
+    $("delete-order-error").textContent="Kode pesanan tidak cocok. Periksa kembali kode yang diketik.";
+    return;
+  }
+
+  const button=$("confirm-delete-order-btn");
+  button.disabled=true;
+  button.textContent="Menghapus...";
+  try {
+    // Remove the database record first. order_items are deleted by the FK ON DELETE CASCADE.
+    const {data,error}=await db.from("orders").delete().eq("id",order.id).select("id").maybeSingle();
+    if(error) throw error;
+    if(!data) throw new Error("Pesanan tidak terhapus. Pastikan akun memiliki role super_admin dan kebijakan DELETE sudah dipasang.");
+
+    // A private proof file is cleaned up only after the order deletion succeeds.
+    let proofCleanupWarning="";
+    if(order.payment_proof_path) {
+      const {error:storageError}=await db.storage.from("payment-proofs").remove([order.payment_proof_path]);
+      if(storageError) {
+        console.error("Order deleted, but payment proof cleanup failed:",storageError);
+        proofCleanupWarning=" Pesanan terhapus, tetapi file bukti QRIS gagal dibersihkan dari Storage; minta pemilik memeriksa bucket payment-proofs.";
+      }
+    }
+
+    ordersCache=ordersCache.filter(item=>item.id!==order.id);
+    selectedOrderId=null;
+    $("delete-order-dialog").close();
+    $("order-dialog").close();
+    await Promise.all([loadDashboard(),refreshOrders()]);
+    toast(`Pesanan ${order.order_code} berhasil dihapus.${proofCleanupWarning}`);
+  } catch(error) {
+    $("delete-order-error").textContent=error.message || "Gagal menghapus pesanan.";
+  } finally {
+    button.disabled=false;
+    button.textContent="Hapus permanen";
+  }
 }
 
 async function saveOrderChanges(event) {
@@ -303,6 +360,6 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("order-search").addEventListener("input",refreshOrders);$("order-filter").addEventListener("change",refreshOrders);
   $("add-product-btn").addEventListener("click",()=>openProductForm());$("product-form").addEventListener("submit",saveProduct);
   $("product-has-size").addEventListener("change",e=>$("sizes-field").classList.toggle("hidden",!e.target.checked));
-  $("order-form").addEventListener("submit",saveOrderChanges);$("invite-admin-btn").addEventListener("click",()=>$("invite-dialog").showModal());$("invite-form").addEventListener("submit",inviteAdmin);$("settings-form").addEventListener("submit",saveSettings);
+  $("order-form").addEventListener("submit",saveOrderChanges);$("delete-order-btn").addEventListener("click",requestDeleteSelectedOrder);$("delete-order-confirm-form").addEventListener("submit",deleteSelectedOrder);$("delete-order-code-input").addEventListener("input",()=>{const order=ordersCache.find(item=>item.id===selectedOrderId);$("confirm-delete-order-btn").disabled=!order||$("delete-order-code-input").value.trim()!==order.order_code;});$("invite-admin-btn").addEventListener("click",()=>$("invite-dialog").showModal());$("invite-form").addEventListener("submit",inviteAdmin);$("settings-form").addEventListener("submit",saveSettings);
   initialize().catch(error=>{$("login-error").textContent=error.message;showOnly("login-view");});
 });

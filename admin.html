@@ -112,7 +112,17 @@
     <div class="form-grid"><label>Status pesanan<select id="order-status"><option value="pending">Menunggu diproses</option><option value="confirmed">Dikonfirmasi</option><option value="ready_for_pickup">Siap diambil</option><option value="ongoing">Sedang disewa</option><option value="returned">Dikembalikan</option><option value="cancelled">Dibatalkan</option></select></label>
       <label>Status pembayaran<select id="order-payment-status"><option value="waiting_proof">Menunggu bukti</option><option value="pending_verification">Menunggu verifikasi</option><option value="partially_paid">DP / pembayaran sebagian terverifikasi</option><option value="paid">Lunas</option><option value="rejected">Bukti ditolak</option><option value="pay_on_pickup">Bayar saat pengambilan</option></select></label>
       <label>Jumlah yang sudah diterima (Rp)<input id="order-amount-paid" type="number" min="0" step="1" required></label></div>
-    <p id="order-form-error" class="form-error"></p><div class="modal-actions"><button type="button" class="light-btn" data-close="order-dialog">Tutup</button><button type="submit" class="primary-btn">Simpan perubahan</button></div>
+    <p id="order-form-error" class="form-error"></p><div class="modal-actions order-modal-actions"><button type="button" id="delete-order-btn" class="danger-btn hidden">Hapus pesanan</button><span class="modal-actions-spacer"></span><button type="button" class="light-btn" data-close="order-dialog">Tutup</button><button type="submit" class="primary-btn">Simpan perubahan</button></div>
+  </form></dialog>
+
+  <dialog id="delete-order-dialog" class="modal"><form id="delete-order-confirm-form" method="dialog" class="modal-card">
+    <div class="modal-header"><div><p class="eyebrow">PENGHAPUSAN PERMANEN</p><h2>Hapus pesanan?</h2></div><button type="button" class="icon-btn" data-close="delete-order-dialog">×</button></div>
+    <p class="delete-warning">Tindakan ini tidak dapat dibatalkan. Detail item pesanan akan ikut terhapus. Jika pesanan memiliki bukti QRIS, file bukti tersebut juga akan dihapus dari penyimpanan.</p>
+    <p class="muted">Untuk memastikan, ketik kode pesanan berikut:</p>
+    <strong id="delete-order-code-label" class="delete-order-code"></strong>
+    <label class="delete-confirm-label">Kode pesanan<input id="delete-order-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ketik kode pesanan" required></label>
+    <p id="delete-order-error" class="form-error"></p>
+    <div class="modal-actions"><button type="button" class="light-btn" data-close="delete-order-dialog">Batal</button><button type="submit" id="confirm-delete-order-btn" class="danger-btn" disabled>Hapus permanen</button></div>
   </form></dialog>
 
   <dialog id="invite-dialog" class="modal"><form id="invite-form" method="dialog" class="modal-card"><div class="modal-header"><div><p class="eyebrow">AKSES TIM</p><h2>Undang admin baru</h2></div><button type="button" class="icon-btn" data-close="invite-dialog">×</button></div>
